@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P File Sharing Network</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Auth Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>🔗 P2P Network</h1>
+                <p>Secure File Sharing Platform</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="auth-form" id="loginForm">
+                <h2>Welcome Back</h2>
+                <form onsubmit="auth.login(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                </form>
+                <p class="auth-switch">
+                    Don't have an account? 
+                    <a href="#" onclick="auth.showSignup()">Sign up here</a>
+                </p>
+            </div>
+
+            <!-- Signup Form -->
+            <div class="auth-form hidden" id="signupForm">
+                <h2>Create Account</h2>
+                <form onsubmit="auth.signup(event)">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupConfirmPassword">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                </form>
+                <p class="auth-switch">
+                    Already have an account? 
+                    <a href="#" onclick="auth.showLogin()">Sign in here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="container hidden" id="dashboard">
+        <header class="header">
+            <div class="header-left">
+                <h1>🔗 P2P File Sharing Network</h1>
+                <div class="user-welcome">
+                    Welcome, <span id="userName"></span>!
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="peer-info">
+                    <span class="peer-id">Peer ID: <span id="peerId"></span></span>
+                    <span class="status online">● Online</span>
+                </div>
+                <button class="btn btn-secondary" onclick="auth.logout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- File Upload Section -->
+            <section class="upload-section">
+                <h2>Share Files</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <div class="upload-icon">📁</div>
+                        <p>Drag & drop files here or click the button below</p>
+                        <input type="file" id="fileInput" multiple hidden accept="*/*">
+                        <button type="button" class="btn btn-primary upload-btn" id="uploadBtn">
+                            Choose Files
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Shared Files -->
+            <section class="files-section">
+                <h2>My Shared Files</h2>
+                <div class="files-grid" id="myFiles">
+                    <div class="no-files">No files shared yet</div>
+                </div>
+            </section>
+
+            <!-- Network Files -->
+            <section class="files-section">
+                <h2>Available Files on Network</h2>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search files...">
+                    <button class="btn btn-secondary" onclick="searchFiles()">🔍</button>
+                </div>
+                <div class="files-grid" id="networkFiles">
+                    <div class="no-files">No files available on network</div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Peer List -->
+        <aside class="peer-list">
+            <h3>Connected Peers</h3>
+            <div id="peersList">
+                <div class="peer-item">
+                    <span class="peer-name">Peer-001</span>
+                    <span class="peer-status online">●</span>
+                </div>
+                <div class="peer-item">
+                    <span class="peer-name">Peer-002</span>
+                    <span class="peer-status online">●</span>
+                </div>
+                <div class="peer-item">
+                    <span class="peer-name">Peer-003</span>
+                    <span class="peer-status offline">●</span>
+                </div>
+            </div>
+
+            <div class="user-profile">
+                <div class="profile-avatar" id="userAvatar"></div>
+                <div class="profile-info">
+                    <h4 id="profileName"></h4>
+                    <p id="profileEmail"></p>
+                    <small>Member since <span id="memberSince"></span></small>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Download Modal -->
+    <div class="modal" id="downloadModal">
+        <div class="modal-content">
+            <h3>Download File</h3>
+            <div class="download-info">
+                <p>Downloading: <span id="downloadFileName"></span></p>
+                <div class="progress-bar">
+                    <div class="progress" id="downloadProgress"></div>
+                </div>
+                <p class="download-status" id="downloadStatus">Connecting to peer...</p>
+            </div>
+            <button class="btn btn-secondary" onclick="closeDownloadModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- File Preview Modal -->
+    <div class="modal" id="previewModal">
+        <div class="modal-content preview-modal">
+            <div class="preview-header">
+                <h3 id="previewTitle">File Preview</h3>
+                <button class="btn btn-secondary close-btn" onclick="closePreviewModal()">✕</button>
+            </div>
+            <div class="preview-content" id="previewContent">
+                <!-- Preview content will be inserted here -->
+            </div>
+            <div class="preview-actions">
+                <button class="btn btn-secondary" onclick="closePreviewModal()">Close</button>
+                <button class="btn btn-primary" id="previewDownloadBtn">Download</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
